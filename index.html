@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Tabungan & Jadwal</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background-color: #f4f7f6; margin: 0; padding: 15px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        #halamanLogin { width: 100%; max-width: 380px; margin: 0 auto; text-align: center; }
+        #halamanUtama { display: none; }
+        .header-user { background: #e7f1ff; border: 1px solid #b6d4fe; border-radius: 8px; padding: 10px 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .badge-akses { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; color: white; }
+        .badge-admin { background: #28a745; }
+        .badge-tamu { background: #17a2b8; }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .tab-menu { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 10px; overflow-x: auto; }
+        .tab-btn { flex: 1; padding: 10px; border: none; background: #e9ecef; color: #333; font-weight: bold; border-radius: 6px; cursor: pointer; white-space: nowrap; font-size: 13px; }
+        .tab-btn.aktif { background: #007bff; color: white; }
+        .tab-content { display: none; }
+        .tab-content.aktif { display: block; }
+        .saldo-box { background: #28a745; color: white; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 12px; }
+        .saldo-box h1 { margin: 5px 0 0 0; font-size: 26px; }
+        .ringkasan-kas { display: flex; gap: 8px; margin-bottom: 15px; }
+        .kas-card { flex: 1; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 10px; text-align: center; font-size: 12px; }
+        .kas-card b { display: block; font-size: 14px; margin-top: 4px; }
+        .kas-masuk b { color: #198754; }
+        .kas-keluar b { color: #dc3545; }
+        .form-group { margin-bottom: 12px; text-align: left; }
+        .form-group label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .btn-group { display: flex; gap: 8px; margin-bottom: 15px; }
+        button { flex: 1; padding: 11px; border: none; border-radius: 6px; font-weight: bold; color: white; cursor: pointer; font-size: 14px; }
+        .btn-simpan { background: #007bff; }
+        .btn-tarik { background: #dc3545; }
+        .btn-tambah { background: #28a745; width: 100%; margin-bottom: 15px; }
+        .btn-login { background: #007bff; width: 100%; margin-top: 10px; }
+        .title-sec { font-size: 14px; font-weight: bold; color: #444; margin: 15px 0 8px 0; border-bottom: 2px solid #eee; padding-bottom: 4px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .filter-group { display: flex; gap: 4px; }
+        .filter-btn { flex: initial; padding: 4px 8px; font-size: 11px; background: #e9ecef; color: #333; border-radius: 4px; }
+        .filter-btn.aktif { background: #343a40; color: white; }
+        ul { list-style: none; padding: 0; margin: 0; max-height: 240px; overflow-y: auto; }
+        li { padding: 10px; background: #f8f9fa; border-radius: 6px; margin-bottom: 6px; font-size: 13px; border-left: 4px solid #007bff; display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 8px; }
+        li.masuk { border-left-color: #28a745; }
+        li.keluar { border-left-color: #dc3545; }
+        li.dibatalkan { border-left-color: #6c757d; background: #f1f3f5; opacity: 0.85; }
+        li.dibatalkan .nominal-text { text-decoration: line-through; color: #6c757d; }
+        .badge-batal { display: inline-block; background: #6c757d; color: white; font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+        .btn-batal { flex: initial; background: #ffc107; color: #333; border: none; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; font-weight: bold; white-space: nowrap; }
+        .papan-jadwal { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
+        .kolom-hari { flex: 1; min-width: 90px; background: #fdfdfd; border: 1px solid #ccc; border-radius: 8px; padding: 8px; text-align: center; }
+        .nama-hari { font-weight: bold; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 5px; margin-bottom: 8px; font-size: 14px; }
+        .item-mapel { background: #e7f1ff; border: 1px solid #b6d4fe; border-radius: 4px; padding: 6px 4px; margin-bottom: 6px; font-size: 12px; font-weight: bold; color: #084298; position: relative; }
+        .item-piket { background: #fff3cd; border: 1px solid #ffe69c; color: #664d03; }
+        .item-mbg { background: #d1e7dd; border: 1px solid #a3cfbb; color: #0f5132; }
+        .btn-hapus-item { position: absolute; top: 1px; right: 2px; background: none; border: none; color: #dc3545; font-size: 10px; cursor: pointer; }
+        .user-item { background: #f0f4f8; border: 1px solid #d0d7de; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; text-align: left; }
+        .pesan-error { color: #dc3545; font-size: 12px; margin-top: 8px; min-height: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="halamanLogin">
+            <h2 style="margin-top:0; color:#333;">Masuk Aplikasi 🔐</h2>
+            <p style="font-size:13px; color:#666; margin-bottom:20px;">Silakan masukkan Nama dan Email Anda.</p>
+            <div class="form-group">
+                <label>Nama Anda</label>
+                <input type="text" id="loginNama" placeholder="Masukkan nama Anda">
+            </div>
+            <div class="form-group">
+                <label>Email Anda</label>
+                <input type="email" id="loginEmail" placeholder="Masukkan email Anda">
+            </div>
+            <button type="button" class="btn-login" id="btnMasuk">Masuk Aplikasi 🚀</button>
+            <div class="pesan-error" id="pesanLogin"></div>
+        </div>
+        <div id="halamanUtama">
+            <div class="header-user">
+                <div>
+                    <span id="labelAkses" class="badge-akses badge-tamu">Pengguna</span><br>
+                    <b id="tampilNama" style="color:#333; font-size:14px;">-</b>
+                </div>
+                <button type="button" class="btn-logout" id="btnKeluar">Keluar</button>
+            </div>
+            <div class="tab-menu">
+                <button type="button" class="tab-btn aktif" data-tab="tabungan">💰 Tabungan</button>
+                <button type="button" class="tab-btn" data-tab="sekolah">📅 Jadwal Sekolah</button>
+                <button type="button" class="tab-btn" data-tab="users" id="btnTabUser" style="display:none;">👥 Pengguna Online</button>
+            </div>
+            <div id="tab-tabungan" class="tab-content aktif">
+                <div class="saldo-box"><p style="margin:0; font-size:12px;">Total Saldo</p><h1 id="totalSaldo">Rp 0</h1></div>
+                <div class="ringkasan-kas">
+                    <div class="kas-card kas-masuk">Total Nabung<b id="totalMasuk">Rp 0</b></div>
+                    <div class="kas-card kas-keluar">Bekas Tarik Uang (Aktif)<b id="totalKeluar">Rp 0</b></div>
+                </div>
+                <div class="form-group"><label>Keterangan</label><input type="text" id="ketTabungan" placeholder="Contoh: Uang saku"></div>
+                <div class="form-group"><label>Nominal (Rp)</label><input type="number" id="nomTabungan" placeholder="Masukkan angka"></div>
+                <div class="btn-group">
+                    <button type="button" class="btn-simpan" id="btnNabung">+ Menabung</button>
+                    <button type="button" class="btn-tarik" id="btnTarik">- Tarik Uang</button>
+                </div>
+                <div class="title-sec">
+                    <span>Catatan Transaksi:</span>
+                    <div class="filter-group">
+                        <button type="button" class="filter-btn aktif" data-filter="semua">Semua</button>
+                        <button type="button" class="filter-btn" data-filter="masuk">Nabung</button>
+                        <button type="button" class="filter-btn" data-filter="keluar">Tarik</button>
+                        <button type="button" class="filter-btn" data-filter="batal">Dibatalkan</button>
+                    </div>
+                </div>
+                <ul id="listTabungan"></ul>
+            </div>
+            <div id="tab-sekolah" class="tab-content">
+                <div class="form-group"><label>Hari</label><select id="hariSekolah"><option value="Senin">Senin</option><option value="Selasa">Selasa</option><option value="Rabu">Rabu</option><option value="Kamis">Kamis</option><option value="Jumat">Jumat</option></select></div>
+                <div class="form-group"><label>Kategori</label><select id="katSekolah"><option value="Mapel">📖 Pelajaran</option><option value="Piket">🧹 Piket</option><option value="MBG">🍱 MBG</option></select></div>
+                <div class="form-group"><label>Isi Pelajaran / Keterangan</label><input type="text" id="isiSekolah" placeholder="Contoh: IPA / B.Sunda"></div>
+                <button type="button" class="btn-tambah" id="btnTambahJadwal">+ Tambah ke Jadwal</button>
+                <div class="title-sec">Papan Jadwal Sekolah:</div>
+                <div class="papan-jadwal" id="papanJadwal"></div>
+            </div>
+            <div id="tab-users" class="tab-content">
+                <div class="title-sec">Daftar Teman yang Memakai Aplikasi:</div>
+                <div id="daftarPenggunaOnline">Belum ada data pengguna.</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const DATA_KEY = "fazril_tabungan_jadwal_data_v2";
+            const SESI_KEY = "fazril_tabungan_jadwal_sesi_v2";
+            let dataApp = { users: [], tabungan: [], sekolah: [] };
+            let isAdmin = false, currentUser = "", filterAktif = "semua";
+
+            function muatData() {
+                try {
+                    const p = JSON.parse(localStorage.getItem(DATA_KEY) || "null");
+                    if (p) dataApp = { users: p.users || [], tabungan: p.tabungan || [], sekolah: p.sekolah || [] };
+                } catch (e) {}
+            }
+            function simpanData() {
+                try { localStorage.setItem(DATA_KEY, JSON.stringify(dataApp)); } catch (e) {}
+            }
+            function bukaTab(nama) {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
+                document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("aktif"));
+                const t = document.getElementById("tab-" + nama);
+                if (t) t.classList.add("aktif");
+            }
+            function renderTabungan() {
+                let saldo = 0, totalMasuk = 0, totalKeluarAktif = 0;
+                const entries = dataApp.tabungan.map((item, idx) => ({ item, idx }));
+                entries.forEach(({ item }) => {
+                    if (item.dibatalkan) return;
+                    if (item.jenis === "masuk") { saldo += item.nominal; totalMasuk += item.nominal; }
+                    else { saldo -= item.nominal; totalKeluarAktif += item.nominal; }
+                });
+                const filtered = entries.slice().reverse().filter(({ item }) => {
+                    if (filterAktif === "masuk") return item.jenis === "masuk" && !item.dibatalkan;
+                    if (filterAktif === "keluar") return item.jenis === "keluar" && !item.dibatalkan;
+                    if (filterAktif === "batal") return Boolean(item.dibatalkan);
+                    return true;
+                });
+                const list = document.getElementById("listTabungan");
+                list.innerHTML = "";
+                if (!filtered.length) {
+                    list.innerHTML = '<li style="border-left-color:#adb5bd;color:#6c757d;">Belum ada catatan transaksi.</li>';
+                } else {
+                    filtered.forEach(({ item, idx }) => {
+                        const li = document.createElement("li");
+                        li.className = `${item.jenis} ${item.dibatalkan ? "dibatalkan" : ""}`;
+                        const tanda = item.jenis === "masuk" ? "+" : "-";
+                        const jenisLabel = item.jenis === "masuk" ? "Nabung" : "Tarik Uang";
+                        const badgeBatal = item.dibatalkan ? `<span class="badge-batal">DIBATALKAN${item.dibatalkanOleh ? " oleh " + item.dibatalkanOleh : ""}</span>` : "";
+                        const infoBatal = item.dibatalkan && item.waktuBatal ? `<br><small style="color:#6c757d;">Bekas tarik dibatalkan: ${item.waktuBatal}</small>` : "";
+                        const divInfo = document.createElement("div");
+                        divInfo.innerHTML = `<b>${item.keterangan}</b> <small>(${jenisLabel} • ${item.pengirim} • ${item.waktu})</small>${badgeBatal}<br><small class="nominal-text">${tanda} Rp ${Number(item.nominal).toLocaleString("id-ID")}</small>${infoBatal}`;
+                        li.appendChild(divInfo);
+                        if (isAdmin && item.jenis === "keluar" && !item.dibatalkan) {
+                            const btn = document.createElement("button");
+                            btn.type = "button"; btn.className = "btn-batal"; btn.textContent = "↩️ Batalkan";
+                            btn.addEventListener("click", () => {
+                                dataApp.tabungan[idx].dibatalkan = true;
+                                dataApp.tabungan[idx].dibatalkanOleh = currentUser;
+                                dataApp.tabungan[idx].waktuBatal = new Date().toLocaleString("id-ID");
+                                simpanData(); renderTabungan();
+                            });
+                            li.appendChild(btn);
+                        }
+                        list.appendChild(li);
+                    });
+                }
+                document.getElementById("totalSaldo").textContent = "Rp " + saldo.toLocaleString("id-ID");
+                document.getElementById("totalMasuk").textContent = "Rp " + totalMasuk.toLocaleString("id-ID");
+                document.getElementById("totalKeluar").textContent = "Rp " + totalKeluarAktif.toLocaleString("id-ID");
+            }
+            function renderJadwal() {
+                const papan = document.getElementById("papanJadwal");
+                papan.innerHTML = "";
+                ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"].forEach(hari => {
+                    const kolom = document.createElement("div");
+                    kolom.className = "kolom-hari";
+                    kolom.innerHTML = `<div class="nama-hari">${hari}</div>`;
+                    dataApp.sekolah.forEach((item, idx) => {
+                        if (item.hari !== hari) return;
+                        const box = document.createElement("div");
+                        const cls = item.kategori === "Piket" ? "item-piket" : (item.kategori === "MBG" ? "item-mbg" : "");
+                        box.className = `item-mapel ${cls}`;
+                        box.textContent = item.isi;
+                        if (isAdmin) {
+                            const del = document.createElement("button");
+                            del.type = "button"; del.className = "btn-hapus-item"; del.textContent = "✕";
+                            del.addEventListener("click", () => { dataApp.sekolah.splice(idx, 1); simpanData(); renderJadwal(); });
+                            box.appendChild(del);
+                        }
+                        kolom.appendChild(box);
+                    });
+                    papan.appendChild(kolom);
+                });
+            }
+            function renderUsers() {
+                if (!isAdmin) return;
+                const wadah = document.getElementById("daftarPenggunaOnline");
+                wadah.innerHTML = dataApp.users.length ? "" : '<p style="color:#888;font-size:13px;">Belum ada pengguna lain.</p>';
+                dataApp.users.forEach(u => {
+                    const div = document.createElement("div");
+                    div.className = "user-item";
+                    div.innerHTML = `<b>👤 Nama:</b> ${u.nama}<br><b>📧 Email:</b> ${u.email}<br><b>🕒 Terakhir Masuk:</b> ${u.terakhirAktif}`;
+                    wadah.appendChild(div);
+                });
+            }
+            function tampilkanUtama(role, nama) {
+                isAdmin = role === "admin"; currentUser = nama;
+                document.getElementById("halamanLogin").style.display = "none";
+                document.getElementById("halamanUtama").style.display = "block";
+                document.getElementById("tampilNama").textContent = nama;
+                const badge = document.getElementById("labelAkses");
+                badge.textContent = isAdmin ? "Pemilik (Admin)" : "Pengguna";
+                badge.className = isAdmin ? "badge-akses badge-admin" : "badge-akses badge-tamu";
+                document.getElementById("btnTabUser").style.display = isAdmin ? "block" : "none";
+                renderTabungan(); renderJadwal(); renderUsers();
+            }
+            document.getElementById("btnMasuk").addEventListener("click", () => {
+                const nama = document.getElementById("loginNama").value.trim();
+                const email = document.getElementById("loginEmail").value.trim();
+                const err = document.getElementById("pesanLogin");
+                if (!nama || !email) { err.textContent = "Harap isi Nama dan Email!"; return; }
+                err.textContent = "";
+                const role = (nama.toLowerCase() === "fazril hadad asifa" && email.toLowerCase() === "ajilclipss@gmail.com") ? "admin" : "pengguna";
+                dataApp.users = dataApp.users.filter(u => (u.email || "").toLowerCase() !== email.toLowerCase());
+                dataApp.users.push({ nama, email, role, terakhirAktif: new Date().toLocaleString("id-ID") });
+                simpanData();
+                localStorage.setItem(SESI_KEY, JSON.stringify({ role, nama, email }));
+                tampilkanUtama(role, nama);
+            });
+            document.getElementById("btnKeluar").addEventListener("click", () => {
+                localStorage.removeItem(SESI_KEY);
+                document.getElementById("halamanUtama").style.display = "none";
+                document.getElementById("halamanLogin").style.display = "block";
+            });
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => bukaTab(btn.dataset.tab)));
+            document.querySelectorAll(".filter-btn").forEach(btn => btn.addEventListener("click", () => {
+                filterAktif = btn.dataset.filter;
+                document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("aktif", b === btn));
+                renderTabungan();
+            }));
+            function tambahTransaksi(jenis) {
+                const ketInput = document.getElementById("ketTabungan").value.trim();
+                const nom = parseInt(document.getElementById("nomTabungan").value, 10);
+                if (isNaN(nom) || nom <= 0) { alert("Masukkan nominal angka yang valid!"); return; }
+                dataApp.tabungan.push({ jenis, keterangan: ketInput || (jenis === "masuk" ? "Menabung" : "Penarikan"), nominal: nom, pengirim: currentUser, waktu: new Date().toLocaleString("id-ID"), dibatalkan: false });
+                simpanData();
+                document.getElementById("ketTabungan").value = ""; document.getElementById("nomTabungan").value = "";
+                renderTabungan();
+            }
+            document.getElementById("btnNabung").addEventListener("click", () => tambahTransaksi("masuk"));
+            document.getElementById("btnTarik").addEventListener("click", () => tambahTransaksi("keluar"));
+            document.getElementById("btnTambahJadwal").addEventListener("click", () => {
+                const hari = document.getElementById("hariSekolah").value;
+                const kategori = document.getElementById("katSekolah").value;
+                const isi = document.getElementById("isiSekolah").value.trim();
+                if (!isi) { alert("Isi tidak boleh kosong!"); return; }
+                dataApp.sekolah.push({ hari, kategori, isi });
+                simpanData();
+                document.getElementById("isiSekolah").value = "";
+                renderJadwal();
+            });
+            muatData();
+            try {
+                const sesi = JSON.parse(localStorage.getItem(SESI_KEY) || "null");
+                if (sesi && sesi.nama && sesi.role) {
+                    document.getElementById("loginNama").value = sesi.nama;
+                    document.getElementById("loginEmail").value = sesi.email || "";
+                    tampilkanUtama(sesi.role, sesi.nama);
+                }
+            } catch (e) {}
+        })();
+    </script>
+</body>
+</html>
