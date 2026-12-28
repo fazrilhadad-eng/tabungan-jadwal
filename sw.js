@@ -1,9 +1,9 @@
-const CACHE_NAME = "tabungan-jadwal-v12";
+const CACHE_NAME = "tabungan-jadwal-v13";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./file_0000000077689211b6c0.png"
+  "./file_0000000077689211b6c040e7b8bf019d.png"
 ];
 
 self.addEventListener("install", (event) => {
