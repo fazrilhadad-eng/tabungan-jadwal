@@ -1,8 +1,8 @@
 {
   "name": "Aplikasi Tabungan & Jadwal",
   "short_name": "Tabungan",
-  "start_url": "/tabungan-jadwal/",
-  "scope": "/tabungan-jadwal/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f4f7f6",
   "theme_color": "#16a34a",
