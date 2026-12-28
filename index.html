@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aplikasi Tabungan & Jadwal</title>
-    <link rel="icon" type="image/png" sizes="512x512" href="file_0000000077689211b6c040e7b8bf019d.png">
-    <link rel="apple-touch-icon" sizes="512x512" href="file_0000000077689211b6c040e7b8bf019d.png">
-    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="512x512" href="./file_0000000077689211b6c040e7b8bf019d.png">
+    <link rel="apple-touch-icon" href="./file_0000000077689211b6c040e7b8bf019d.png">
+    <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#16a34a">
 
     <style>
@@ -56,10 +56,10 @@
         .papan-jadwal { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
         .kolom-hari { flex: 1; min-width: 90px; background: #fdfdfd; border: 1px solid #ccc; border-radius: 8px; padding: 8px; text-align: center; }
         .nama-hari { font-weight: bold; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 5px; margin-bottom: 8px; font-size: 14px; }
-        .item-mapel { background: #e7f1ff; border: 1px solid #b6d4fe; border-radius: 4px; padding: 6px 4px; margin-bottom: 6px; font-size: 12px; font-weight: bold; color: #084298; position: relative; }
+        .item-mapel { background: #e7f1ff; border: 1px solid #b6d4fe; border-radius: 4px; padding: 6px 18px 6px 6px; margin-bottom: 6px; font-size: 12px; font-weight: bold; color: #084298; position: relative; word-break: break-word; }
         .item-piket { background: #fff3cd; border: 1px solid #ffe69c; color: #664d03; }
         .item-mbg { background: #d1e7dd; border: 1px solid #a3cfbb; color: #0f5132; }
-        .btn-hapus-item { position: absolute; top: 1px; right: 2px; background: none; border: none; color: #dc3545; font-size: 10px; cursor: pointer; }
+        .btn-hapus-item { position: absolute; top: 2px; right: 2px; background: none; border: none; color: #dc3545; font-size: 11px; cursor: pointer; padding: 0 3px; }
         .user-item { background: #f0f4f8; border: 1px solid #d0d7de; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; text-align: left; }
         .pesan-error { color: #dc3545; font-size: 12px; margin-top: 8px; min-height: 16px; }
     </style>
@@ -163,6 +163,7 @@
             </div>
         </div>
     </div>
+
     <script>
         (function () {
             const SHARED_KEY = "fazril_tabungan_jadwal_shared_v3";
@@ -177,6 +178,15 @@
             let currentEmail = "";
             let currentUserKey = "";
             let filterAktif = "semua";
+
+            function escapeHtml(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
 
             function buatUserKey(nama, email) {
                 const cleanEmail = (email || "").trim().toLowerCase();
@@ -256,7 +266,6 @@
                 const target = document.getElementById("tab-" + nama);
                 if (target) target.classList.add("aktif");
             }
-
             function renderTabungan() {
                 const listTabunganUser = getTabunganAktif();
                 let saldo = 0;
@@ -294,15 +303,15 @@
                         const tanda = item.jenis === "masuk" ? "+" : "-";
                         const jenisLabel = item.jenis === "masuk" ? "Nabung" : "Tarik Uang";
                         const badgeBatal = item.dibatalkan
-                            ? `<span class="badge-batal">DIBATALKAN${item.dibatalkanOleh ? " oleh " + item.dibatalkanOleh : ""}</span>`
+                            ? `<span class="badge-batal">DIBATALKAN${item.dibatalkanOleh ? " oleh " + escapeHtml(item.dibatalkanOleh) : ""}</span>`
                             : "";
                         const infoBatal = item.dibatalkan && item.waktuBatal
-                            ? `<br><small style="color:#6c757d;">Bekas tarik dibatalkan: ${item.waktuBatal}</small>`
+                            ? `<br><small style="color:#6c757d;">Bekas tarik dibatalkan: ${escapeHtml(item.waktuBatal)}</small>`
                             : "";
 
                         const divInfo = document.createElement("div");
                         divInfo.innerHTML = `
-                            <b>${item.keterangan}</b> <small>(${jenisLabel} • ${item.pengirim} • ${item.waktu})</small>${badgeBatal}<br>
+                            <b>${escapeHtml(item.keterangan)}</b> <small>(${jenisLabel} • ${escapeHtml(item.pengirim)} • ${escapeHtml(item.waktu)})</small>${badgeBatal}<br>
                             <small class="nominal-text">${tanda} Rp ${Number(item.nominal).toLocaleString("id-ID")}</small>
                             ${infoBatal}
                         `;
@@ -341,7 +350,7 @@
                     kolom.className = "kolom-hari";
                     kolom.innerHTML = `<div class="nama-hari">${hari}</div>`;
 
-                    sharedData.sekolah.forEach((item, idx) => {
+                    sharedData.sekolah.forEach(item => {
                         if (item.hari !== hari) return;
                         const box = document.createElement("div");
                         const cls = item.kategori === "Piket" ? "item-piket" : (item.kategori === "MBG" ? "item-mbg" : "");
@@ -354,9 +363,12 @@
                             del.className = "btn-hapus-item";
                             del.textContent = "✕";
                             del.addEventListener("click", () => {
-                                sharedData.sekolah.splice(idx, 1);
-                                simpanShared();
-                                renderJadwal();
+                                const realIdx = sharedData.sekolah.indexOf(item);
+                                if (realIdx !== -1) {
+                                    sharedData.sekolah.splice(realIdx, 1);
+                                    simpanShared();
+                                    renderJadwal();
+                                }
                             });
                             box.appendChild(del);
                         }
@@ -377,7 +389,7 @@
                 sharedData.users.forEach(u => {
                     const div = document.createElement("div");
                     div.className = "user-item";
-                    div.innerHTML = `<b>👤 Nama:</b> ${u.nama}<br><b>📧 Email:</b> ${u.email}<br><b>🕒 Terakhir Masuk:</b> ${u.terakhirAktif}`;
+                    div.innerHTML = `<b>👤 Nama:</b> ${escapeHtml(u.nama)}<br><b>📧 Email:</b> ${escapeHtml(u.email)}<br><b>🕒 Terakhir Masuk:</b> ${escapeHtml(u.terakhirAktif)}`;
                     wadah.appendChild(div);
                 });
             }
@@ -433,12 +445,16 @@
                 sharedData.users.push({ nama, email, role, terakhirAktif: waktu });
                 simpanShared();
 
-                localStorage.setItem(SESI_KEY, JSON.stringify({ role, nama, email }));
+                try {
+                    localStorage.setItem(SESI_KEY, JSON.stringify({ role, nama, email }));
+                } catch (e) {}
                 tampilkanUtama(role, nama, email);
             });
 
             document.getElementById("btnKeluar").addEventListener("click", () => {
-                localStorage.removeItem(SESI_KEY);
+                try {
+                    localStorage.removeItem(SESI_KEY);
+                } catch (e) {}
                 isAdmin = false;
                 currentUser = "";
                 currentEmail = "";
