@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplikasi Tabungan & Jadwal</title>
+    <title>Aplikasi Tabungan & Jadwal</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2316a34a'/%3E%3Crect x='26' y='30' width='76' height='72' rx='12' fill='none' stroke='%23ffffff' stroke-width='8'/%3E%3Cline x1='26' y1='52' x2='102' y2='52' stroke='%23ffffff' stroke-width='8'/%3E%3Ccircle cx='64' cy='78' r='12' fill='%23ffffff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#16a34a">
+
     <style>
         * { box-sizing: border-box; font-family: Arial, sans-serif; }
         body { background-color: #f4f7f6; margin: 0; padding: 15px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
@@ -75,6 +77,7 @@
             <button type="button" class="btn-login" id="btnMasuk">Masuk Aplikasi 🚀</button>
             <div class="pesan-error" id="pesanLogin"></div>
         </div>
+
         <div id="halamanUtama">
             <div class="header-user">
                 <div>
@@ -83,19 +86,30 @@
                 </div>
                 <button type="button" class="btn-logout" id="btnKeluar">Keluar</button>
             </div>
+
             <div class="tab-menu">
                 <button type="button" class="tab-btn aktif" data-tab="tabungan">💰 Tabungan</button>
                 <button type="button" class="tab-btn" data-tab="sekolah">📅 Jadwal Sekolah</button>
                 <button type="button" class="tab-btn" data-tab="users" id="btnTabUser" style="display:none;">👥 Pengguna Online</button>
             </div>
+
             <div id="tab-tabungan" class="tab-content aktif">
-                <div class="saldo-box"><p style="margin:0; font-size:12px;">Total Saldo</p><h1 id="totalSaldo">Rp 0</h1></div>
+                <div class="saldo-box">
+                    <p style="margin:0; font-size:12px;">Total Saldo</p>
+                    <h1 id="totalSaldo">Rp 0</h1>
+                </div>
                 <div class="ringkasan-kas">
                     <div class="kas-card kas-masuk">Total Nabung<b id="totalMasuk">Rp 0</b></div>
                     <div class="kas-card kas-keluar">Bekas Tarik Uang (Aktif)<b id="totalKeluar">Rp 0</b></div>
                 </div>
-                <div class="form-group"><label>Keterangan</label><input type="text" id="ketTabungan" placeholder="Contoh: Uang saku"></div>
-                <div class="form-group"><label>Nominal (Rp)</label><input type="number" id="nomTabungan" placeholder="Masukkan angka"></div>
+                <div class="form-group">
+                    <label>Keterangan</label>
+                    <input type="text" id="ketTabungan" placeholder="Contoh: Uang saku">
+                </div>
+                <div class="form-group">
+                    <label>Nominal (Rp)</label>
+                    <input type="number" id="nomTabungan" placeholder="Masukkan angka">
+                </div>
                 <div class="btn-group">
                     <button type="button" class="btn-simpan" id="btnNabung">+ Menabung</button>
                     <button type="button" class="btn-tarik" id="btnTarik">- Tarik Uang</button>
@@ -111,106 +125,236 @@
                 </div>
                 <ul id="listTabungan"></ul>
             </div>
+
             <div id="tab-sekolah" class="tab-content">
-                <div class="form-group"><label>Hari</label><select id="hariSekolah"><option value="Senin">Senin</option><option value="Selasa">Selasa</option><option value="Rabu">Rabu</option><option value="Kamis">Kamis</option><option value="Jumat">Jumat</option></select></div>
-                <div class="form-group"><label>Kategori</label><select id="katSekolah"><option value="Mapel">📖 Pelajaran</option><option value="Piket">🧹 Piket</option><option value="MBG">🍱 MBG</option></select></div>
-                <div class="form-group"><label>Isi Pelajaran / Keterangan</label><input type="text" id="isiSekolah" placeholder="Contoh: IPA / B.Sunda"></div>
+                <div class="form-group">
+                    <label>Hari</label>
+                    <select id="hariSekolah">
+                        <option value="Senin">Senin</option>
+                        <option value="Selasa">Selasa</option>
+                        <option value="Rabu">Rabu</option>
+                        <option value="Kamis">Kamis</option>
+                        <option value="Jumat">Jumat</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select id="katSekolah">
+                        <option value="Mapel">📖 Pelajaran</option>
+                        <option value="Piket">🧹 Piket</option>
+                        <option value="MBG">🍱 MBG</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Isi Pelajaran / Keterangan</label>
+                    <input type="text" id="isiSekolah" placeholder="Contoh: IPA / B.Sunda">
+                </div>
                 <button type="button" class="btn-tambah" id="btnTambahJadwal">+ Tambah ke Jadwal</button>
                 <div class="title-sec">Papan Jadwal Sekolah:</div>
                 <div class="papan-jadwal" id="papanJadwal"></div>
             </div>
+
             <div id="tab-users" class="tab-content">
                 <div class="title-sec">Daftar Teman yang Memakai Aplikasi:</div>
                 <div id="daftarPenggunaOnline">Belum ada data pengguna.</div>
             </div>
         </div>
     </div>
+
     <script>
         (function () {
-            const DATA_KEY = "fazril_tabungan_jadwal_data_v2";
-            const SESI_KEY = "fazril_tabungan_jadwal_sesi_v2";
-            let dataApp = { users: [], tabungan: [], sekolah: [] };
-            let isAdmin = false, currentUser = "", filterAktif = "semua";
+            const SHARED_KEY = "fazril_tabungan_jadwal_shared_v3";
+            const TABUNGAN_MAP_KEY = "fazril_tabungan_per_user_v3";
+            const LEGACY_DATA_KEY = "fazril_tabungan_jadwal_data_v2";
+            const SESI_KEY = "fazril_tabungan_jadwal_sesi_v3";
+
+            let sharedData = { users: [], sekolah: [] };
+            let tabunganByUser = {};
+            let isAdmin = false;
+            let currentUser = "";
+            let currentEmail = "";
+            let currentUserKey = "";
+            let filterAktif = "semua";
+
+            function buatUserKey(nama, email) {
+                const cleanEmail = (email || "").trim().toLowerCase();
+                if (cleanEmail) return "email:" + cleanEmail;
+                return "nama:" + (nama || "").trim().toLowerCase();
+            }
+
+            function getTabunganAktif() {
+                if (!currentUserKey) return [];
+                if (!Array.isArray(tabunganByUser[currentUserKey])) {
+                    tabunganByUser[currentUserKey] = [];
+                }
+                return tabunganByUser[currentUserKey];
+            }
 
             function muatData() {
                 try {
-                    const p = JSON.parse(localStorage.getItem(DATA_KEY) || "null");
-                    if (p) dataApp = { users: p.users || [], tabungan: p.tabungan || [], sekolah: p.sekolah || [] };
+                    const rawShared = localStorage.getItem(SHARED_KEY);
+                    if (rawShared) {
+                        const parsed = JSON.parse(rawShared);
+                        sharedData = {
+                            users: Array.isArray(parsed.users) ? parsed.users : [],
+                            sekolah: Array.isArray(parsed.sekolah) ? parsed.sekolah : []
+                        };
+                    }
+                } catch (e) {}
+
+                try {
+                    const rawMap = localStorage.getItem(TABUNGAN_MAP_KEY);
+                    if (rawMap) {
+                        const parsedMap = JSON.parse(rawMap);
+                        if (parsedMap && typeof parsedMap === "object") {
+                            tabunganByUser = parsedMap;
+                        }
+                    }
+                } catch (e) {}
+
+                try {
+                    const rawLegacy = localStorage.getItem(LEGACY_DATA_KEY);
+                    if (rawLegacy && !localStorage.getItem(SHARED_KEY)) {
+                        const legacy = JSON.parse(rawLegacy);
+                        if (Array.isArray(legacy.users)) sharedData.users = legacy.users;
+                        if (Array.isArray(legacy.sekolah)) sharedData.sekolah = legacy.sekolah;
+                        if (Array.isArray(legacy.tabungan)) {
+                            legacy.tabungan.forEach(item => {
+                                const matchedUser = sharedData.users.find(
+                                    u => (u.nama || "").trim().toLowerCase() === (item.pengirim || "").trim().toLowerCase()
+                                );
+                                const key = matchedUser
+                                    ? buatUserKey(matchedUser.nama, matchedUser.email)
+                                    : buatUserKey(item.pengirim, "");
+                                if (!Array.isArray(tabunganByUser[key])) tabunganByUser[key] = [];
+                                tabunganByUser[key].push(item);
+                            });
+                        }
+                        simpanShared();
+                        simpanTabungan();
+                    }
                 } catch (e) {}
             }
-            function simpanData() {
-                try { localStorage.setItem(DATA_KEY, JSON.stringify(dataApp)); } catch (e) {}
+
+            function simpanShared() {
+                try {
+                    localStorage.setItem(SHARED_KEY, JSON.stringify(sharedData));
+                } catch (e) {}
             }
+
+            function simpanTabungan() {
+                try {
+                    localStorage.setItem(TABUNGAN_MAP_KEY, JSON.stringify(tabunganByUser));
+                } catch (e) {}
+            }
+
             function bukaTab(nama) {
                 document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
                 document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("aktif"));
-                const t = document.getElementById("tab-" + nama);
-                if (t) t.classList.add("aktif");
+                const target = document.getElementById("tab-" + nama);
+                if (target) target.classList.add("aktif");
             }
             function renderTabungan() {
-                let saldo = 0, totalMasuk = 0, totalKeluarAktif = 0;
-                const entries = dataApp.tabungan.map((item, idx) => ({ item, idx }));
+                const listTabunganUser = getTabunganAktif();
+                let saldo = 0;
+                let totalMasuk = 0;
+                let totalKeluarAktif = 0;
+
+                const entries = listTabunganUser.map((item, idx) => ({ item, idx }));
                 entries.forEach(({ item }) => {
                     if (item.dibatalkan) return;
-                    if (item.jenis === "masuk") { saldo += item.nominal; totalMasuk += item.nominal; }
-                    else { saldo -= item.nominal; totalKeluarAktif += item.nominal; }
+                    if (item.jenis === "masuk") {
+                        saldo += item.nominal;
+                        totalMasuk += item.nominal;
+                    } else {
+                        saldo -= item.nominal;
+                        totalKeluarAktif += item.nominal;
+                    }
                 });
+
                 const filtered = entries.slice().reverse().filter(({ item }) => {
                     if (filterAktif === "masuk") return item.jenis === "masuk" && !item.dibatalkan;
                     if (filterAktif === "keluar") return item.jenis === "keluar" && !item.dibatalkan;
                     if (filterAktif === "batal") return Boolean(item.dibatalkan);
                     return true;
                 });
+
                 const list = document.getElementById("listTabungan");
                 list.innerHTML = "";
+
                 if (!filtered.length) {
-                    list.innerHTML = '<li style="border-left-color:#adb5bd;color:#6c757d;">Belum ada catatan transaksi.</li>';
+                    list.innerHTML = '<li style="border-left-color:#adb5bd;color:#6c757d;">Belum ada catatan transaksi untuk akun ini.</li>';
                 } else {
                     filtered.forEach(({ item, idx }) => {
                         const li = document.createElement("li");
                         li.className = `${item.jenis} ${item.dibatalkan ? "dibatalkan" : ""}`;
                         const tanda = item.jenis === "masuk" ? "+" : "-";
                         const jenisLabel = item.jenis === "masuk" ? "Nabung" : "Tarik Uang";
-                        const badgeBatal = item.dibatalkan ? `<span class="badge-batal">DIBATALKAN${item.dibatalkanOleh ? " oleh " + item.dibatalkanOleh : ""}</span>` : "";
-                        const infoBatal = item.dibatalkan && item.waktuBatal ? `<br><small style="color:#6c757d;">Bekas tarik dibatalkan: ${item.waktuBatal}</small>` : "";
+                        const badgeBatal = item.dibatalkan
+                            ? `<span class="badge-batal">DIBATALKAN${item.dibatalkanOleh ? " oleh " + item.dibatalkanOleh : ""}</span>`
+                            : "";
+                        const infoBatal = item.dibatalkan && item.waktuBatal
+                            ? `<br><small style="color:#6c757d;">Bekas tarik dibatalkan: ${item.waktuBatal}</small>`
+                            : "";
+
                         const divInfo = document.createElement("div");
-                        divInfo.innerHTML = `<b>${item.keterangan}</b> <small>(${jenisLabel} • ${item.pengirim} • ${item.waktu})</small>${badgeBatal}<br><small class="nominal-text">${tanda} Rp ${Number(item.nominal).toLocaleString("id-ID")}</small>${infoBatal}`;
+                        divInfo.innerHTML = `
+                            <b>${item.keterangan}</b> <small>(${jenisLabel} • ${item.pengirim} • ${item.waktu})</small>${badgeBatal}<br>
+                            <small class="nominal-text">${tanda} Rp ${Number(item.nominal).toLocaleString("id-ID")}</small>
+                            ${infoBatal}
+                        `;
                         li.appendChild(divInfo);
+
                         if (isAdmin && item.jenis === "keluar" && !item.dibatalkan) {
                             const btn = document.createElement("button");
-                            btn.type = "button"; btn.className = "btn-batal"; btn.textContent = "↩️ Batalkan";
+                            btn.type = "button";
+                            btn.className = "btn-batal";
+                            btn.textContent = "↩️ Batalkan";
                             btn.addEventListener("click", () => {
-                                dataApp.tabungan[idx].dibatalkan = true;
-                                dataApp.tabungan[idx].dibatalkanOleh = currentUser;
-                                dataApp.tabungan[idx].waktuBatal = new Date().toLocaleString("id-ID");
-                                simpanData(); renderTabungan();
+                                listTabunganUser[idx].dibatalkan = true;
+                                listTabunganUser[idx].dibatalkanOleh = currentUser;
+                                listTabunganUser[idx].waktuBatal = new Date().toLocaleString("id-ID");
+                                simpanTabungan();
+                                renderTabungan();
                             });
                             li.appendChild(btn);
                         }
                         list.appendChild(li);
                     });
                 }
+
                 document.getElementById("totalSaldo").textContent = "Rp " + saldo.toLocaleString("id-ID");
                 document.getElementById("totalMasuk").textContent = "Rp " + totalMasuk.toLocaleString("id-ID");
                 document.getElementById("totalKeluar").textContent = "Rp " + totalKeluarAktif.toLocaleString("id-ID");
             }
+
             function renderJadwal() {
                 const papan = document.getElementById("papanJadwal");
                 papan.innerHTML = "";
-                ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"].forEach(hari => {
+                const hariList = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+
+                hariList.forEach(hari => {
                     const kolom = document.createElement("div");
                     kolom.className = "kolom-hari";
                     kolom.innerHTML = `<div class="nama-hari">${hari}</div>`;
-                    dataApp.sekolah.forEach((item, idx) => {
+
+                    sharedData.sekolah.forEach((item, idx) => {
                         if (item.hari !== hari) return;
                         const box = document.createElement("div");
                         const cls = item.kategori === "Piket" ? "item-piket" : (item.kategori === "MBG" ? "item-mbg" : "");
                         box.className = `item-mapel ${cls}`;
                         box.textContent = item.isi;
+
                         if (isAdmin) {
                             const del = document.createElement("button");
-                            del.type = "button"; del.className = "btn-hapus-item"; del.textContent = "✕";
-                            del.addEventListener("click", () => { dataApp.sekolah.splice(idx, 1); simpanData(); renderJadwal(); });
+                            del.type = "button";
+                            del.className = "btn-hapus-item";
+                            del.textContent = "✕";
+                            del.addEventListener("click", () => {
+                                sharedData.sekolah.splice(idx, 1);
+                                simpanShared();
+                                renderJadwal();
+                            });
                             box.appendChild(del);
                         }
                         kolom.appendChild(box);
@@ -218,80 +362,159 @@
                     papan.appendChild(kolom);
                 });
             }
+
             function renderUsers() {
                 if (!isAdmin) return;
                 const wadah = document.getElementById("daftarPenggunaOnline");
-                wadah.innerHTML = dataApp.users.length ? "" : '<p style="color:#888;font-size:13px;">Belum ada pengguna lain.</p>';
-                dataApp.users.forEach(u => {
+                wadah.innerHTML = "";
+                if (!sharedData.users.length) {
+                    wadah.innerHTML = '<p style="color:#888;font-size:13px;">Belum ada pengguna lain.</p>';
+                    return;
+                }
+                sharedData.users.forEach(u => {
                     const div = document.createElement("div");
                     div.className = "user-item";
                     div.innerHTML = `<b>👤 Nama:</b> ${u.nama}<br><b>📧 Email:</b> ${u.email}<br><b>🕒 Terakhir Masuk:</b> ${u.terakhirAktif}`;
                     wadah.appendChild(div);
                 });
             }
-            function tampilkanUtama(role, nama) {
-                isAdmin = role === "admin"; currentUser = nama;
+
+            function tampilkanUtama(role, nama, email) {
+                isAdmin = role === "admin";
+                currentUser = nama;
+                currentEmail = email || "";
+                currentUserKey = buatUserKey(nama, email);
+                filterAktif = "semua";
+
+                document.querySelectorAll(".filter-btn").forEach(b => {
+                    b.classList.toggle("aktif", b.dataset.filter === "semua");
+                });
+
                 document.getElementById("halamanLogin").style.display = "none";
                 document.getElementById("halamanUtama").style.display = "block";
                 document.getElementById("tampilNama").textContent = nama;
+
                 const badge = document.getElementById("labelAkses");
-                badge.textContent = isAdmin ? "Pemilik (Admin)" : "Pengguna";
-                badge.className = isAdmin ? "badge-akses badge-admin" : "badge-akses badge-tamu";
-                document.getElementById("btnTabUser").style.display = isAdmin ? "block" : "none";
-                renderTabungan(); renderJadwal(); renderUsers();
+                if (isAdmin) {
+                    badge.textContent = "Pemilik (Admin)";
+                    badge.className = "badge-akses badge-admin";
+                    document.getElementById("btnTabUser").style.display = "block";
+                } else {
+                    badge.textContent = "Pengguna";
+                    badge.className = "badge-akses badge-tamu";
+                    document.getElementById("btnTabUser").style.display = "none";
+                }
+
+                bukaTab("tabungan");
+                renderTabungan();
+                renderJadwal();
+                renderUsers();
             }
+
             document.getElementById("btnMasuk").addEventListener("click", () => {
                 const nama = document.getElementById("loginNama").value.trim();
                 const email = document.getElementById("loginEmail").value.trim();
                 const err = document.getElementById("pesanLogin");
-                if (!nama || !email) { err.textContent = "Harap isi Nama dan Email!"; return; }
+
+                if (!nama || !email) {
+                    err.textContent = "Harap isi Nama dan Email!";
+                    return;
+                }
                 err.textContent = "";
-                const role = (nama.toLowerCase() === "fazril hadad asifa" && email.toLowerCase() === "ajilclipss@gmail.com") ? "admin" : "pengguna";
-                dataApp.users = dataApp.users.filter(u => (u.email || "").toLowerCase() !== email.toLowerCase());
-                dataApp.users.push({ nama, email, role, terakhirAktif: new Date().toLocaleString("id-ID") });
-                simpanData();
+
+                const isOwner = nama.toLowerCase() === "fazril hadad asifa" && email.toLowerCase() === "ajilclipss@gmail.com";
+                const role = isOwner ? "admin" : "pengguna";
+                const waktu = new Date().toLocaleString("id-ID");
+
+                sharedData.users = sharedData.users.filter(u => (u.email || "").toLowerCase() !== email.toLowerCase());
+                sharedData.users.push({ nama, email, role, terakhirAktif: waktu });
+                simpanShared();
+
                 localStorage.setItem(SESI_KEY, JSON.stringify({ role, nama, email }));
-                tampilkanUtama(role, nama);
+                tampilkanUtama(role, nama, email);
             });
+
             document.getElementById("btnKeluar").addEventListener("click", () => {
                 localStorage.removeItem(SESI_KEY);
+                isAdmin = false;
+                currentUser = "";
+                currentEmail = "";
+                currentUserKey = "";
+                filterAktif = "semua";
+
+                document.getElementById("loginNama").value = "";
+                document.getElementById("loginEmail").value = "";
+                document.getElementById("ketTabungan").value = "";
+                document.getElementById("nomTabungan").value = "";
+                document.getElementById("listTabungan").innerHTML = "";
+                document.getElementById("totalSaldo").textContent = "Rp 0";
+                document.getElementById("totalMasuk").textContent = "Rp 0";
+                document.getElementById("totalKeluar").textContent = "Rp 0";
+
                 document.getElementById("halamanUtama").style.display = "none";
                 document.getElementById("halamanLogin").style.display = "block";
             });
-            document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => bukaTab(btn.dataset.tab)));
-            document.querySelectorAll(".filter-btn").forEach(btn => btn.addEventListener("click", () => {
-                filterAktif = btn.dataset.filter;
-                document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("aktif", b === btn));
-                renderTabungan();
-            }));
+
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.addEventListener("click", () => bukaTab(btn.dataset.tab));
+            });
+
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    filterAktif = btn.dataset.filter;
+                    document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("aktif", b === btn));
+                    renderTabungan();
+                });
+            });
+
             function tambahTransaksi(jenis) {
+                if (!currentUserKey) return;
                 const ketInput = document.getElementById("ketTabungan").value.trim();
                 const nom = parseInt(document.getElementById("nomTabungan").value, 10);
-                if (isNaN(nom) || nom <= 0) { alert("Masukkan nominal angka yang valid!"); return; }
-                dataApp.tabungan.push({ jenis, keterangan: ketInput || (jenis === "masuk" ? "Menabung" : "Penarikan"), nominal: nom, pengirim: currentUser, waktu: new Date().toLocaleString("id-ID"), dibatalkan: false });
-                simpanData();
-                document.getElementById("ketTabungan").value = ""; document.getElementById("nomTabungan").value = "";
+                if (isNaN(nom) || nom <= 0) {
+                    alert("Masukkan nominal angka yang valid!");
+                    return;
+                }
+                const listTabunganUser = getTabunganAktif();
+                listTabunganUser.push({
+                    jenis,
+                    keterangan: ketInput || (jenis === "masuk" ? "Menabung" : "Penarikan"),
+                    nominal: nom,
+                    pengirim: currentUser,
+                    email: currentEmail,
+                    waktu: new Date().toLocaleString("id-ID"),
+                    dibatalkan: false
+                });
+                simpanTabungan();
+                document.getElementById("ketTabungan").value = "";
+                document.getElementById("nomTabungan").value = "";
                 renderTabungan();
             }
+
             document.getElementById("btnNabung").addEventListener("click", () => tambahTransaksi("masuk"));
             document.getElementById("btnTarik").addEventListener("click", () => tambahTransaksi("keluar"));
+
             document.getElementById("btnTambahJadwal").addEventListener("click", () => {
                 const hari = document.getElementById("hariSekolah").value;
                 const kategori = document.getElementById("katSekolah").value;
                 const isi = document.getElementById("isiSekolah").value.trim();
-                if (!isi) { alert("Isi tidak boleh kosong!"); return; }
-                dataApp.sekolah.push({ hari, kategori, isi });
-                simpanData();
+                if (!isi) {
+                    alert("Isi tidak boleh kosong!");
+                    return;
+                }
+                sharedData.sekolah.push({ hari, kategori, isi });
+                simpanShared();
                 document.getElementById("isiSekolah").value = "";
                 renderJadwal();
             });
+
             muatData();
             try {
                 const sesi = JSON.parse(localStorage.getItem(SESI_KEY) || "null");
                 if (sesi && sesi.nama && sesi.role) {
                     document.getElementById("loginNama").value = sesi.nama;
                     document.getElementById("loginEmail").value = sesi.email || "";
-                    tampilkanUtama(sesi.role, sesi.nama);
+                    tampilkanUtama(sesi.role, sesi.nama, sesi.email || "");
                 }
             } catch (e) {}
         })();
