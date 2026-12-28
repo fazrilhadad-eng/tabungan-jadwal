@@ -38,10 +38,6 @@
         .btn-tarik { background: #dc3545; }
         .btn-tambah { background: #28a745; width: 100%; margin-bottom: 15px; }
         .btn-login { background: #007bff; width: 100%; margin-top: 10px; }
-        .dompet-box { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 10px; padding: 12px; margin-bottom: 15px; }
-        .dompet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .btn-dompet { background: #16a34a; width: 100%; margin-top: 4px; }
-        .info-simulasi { font-size: 11px; color: #6c757d; margin: 6px 0 0 0; }
         .title-sec { font-size: 14px; font-weight: bold; color: #444; margin: 15px 0 8px 0; border-bottom: 2px solid #eee; padding-bottom: 4px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
         .filter-group { display: flex; gap: 4px; }
         .filter-btn { flex: initial; padding: 4px 8px; font-size: 11px; background: #e9ecef; color: #333; border-radius: 4px; }
@@ -106,32 +102,6 @@
                     <div class="kas-card kas-masuk">Total Nabung<b id="totalMasuk">Rp 0</b></div>
                     <div class="kas-card kas-keluar">Bekas Tarik Uang (Aktif)<b id="totalKeluar">Rp 0</b></div>
                 </div>
-
-                <div class="dompet-box">
-                    <div class="title-sec" style="margin-top:0;">💳 Isi Saldo ke Tabungan (Simulasi)</div>
-                    <div class="dompet-grid">
-                        <div class="form-group" style="margin-bottom:6px;">
-                            <label>Sumber</label>
-                            <select id="sumberDompet">
-                                <option value="DANA">DANA</option>
-                                <option value="GoPay">GoPay</option>
-                                <option value="Transfer Bank">Transfer Bank</option>
-                                <option value="Tunai">Tunai</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="margin-bottom:6px;">
-                            <label>Nominal (Rp)</label>
-                            <input type="number" id="nomDompet" placeholder="Contoh: 20000" min="1">
-                        </div>
-                    </div>
-                    <div class="form-group" style="margin-bottom:8px;">
-                        <label>Catatan (opsional)</label>
-                        <input type="text" id="catDompet" placeholder="Contoh: Top up uang saku">
-                    </div>
-                    <button type="button" class="btn-dompet" id="btnIsiDompet">+ Masukkan ke Tabungan</button>
-                    <p class="info-simulasi">Mode simulasi lokal (tanpa uang asli/gateway).</p>
-                </div>
-
                 <div class="form-group">
                     <label>Keterangan</label>
                     <input type="text" id="ketTabungan" placeholder="Contoh: Uang saku">
@@ -283,7 +253,6 @@
                 const target = document.getElementById("tab-" + nama);
                 if (target) target.classList.add("aktif");
             }
-
             function renderTabungan() {
                 const listTabunganUser = getTabunganAktif();
                 let saldo = 0;
@@ -320,7 +289,6 @@
                         li.className = `${item.jenis} ${item.dibatalkan ? "dibatalkan" : ""}`;
                         const tanda = item.jenis === "masuk" ? "+" : "-";
                         const jenisLabel = item.jenis === "masuk" ? "Nabung" : "Tarik Uang";
-                        const sumberLabel = item.sumber ? ` • ${item.sumber}` : "";
                         const badgeBatal = item.dibatalkan
                             ? `<span class="badge-batal">DIBATALKAN${item.dibatalkanOleh ? " oleh " + item.dibatalkanOleh : ""}</span>`
                             : "";
@@ -330,7 +298,7 @@
 
                         const divInfo = document.createElement("div");
                         divInfo.innerHTML = `
-                            <b>${item.keterangan}</b> <small>(${jenisLabel}${sumberLabel} • ${item.pengirim} • ${item.waktu})</small>${badgeBatal}<br>
+                            <b>${item.keterangan}</b> <small>(${jenisLabel} • ${item.pengirim} • ${item.waktu})</small>${badgeBatal}<br>
                             <small class="nominal-text">${tanda} Rp ${Number(item.nominal).toLocaleString("id-ID")}</small>
                             ${infoBatal}
                         `;
@@ -477,8 +445,6 @@
                 document.getElementById("loginEmail").value = "";
                 document.getElementById("ketTabungan").value = "";
                 document.getElementById("nomTabungan").value = "";
-                document.getElementById("nomDompet").value = "";
-                document.getElementById("catDompet").value = "";
                 document.getElementById("listTabungan").innerHTML = "";
                 document.getElementById("totalSaldo").textContent = "Rp 0";
                 document.getElementById("totalMasuk").textContent = "Rp 0";
@@ -500,10 +466,10 @@
                 });
             });
 
-            function tambahTransaksi(jenis, opsi = {}) {
+            function tambahTransaksi(jenis) {
                 if (!currentUserKey) return;
-                const ketInput = (opsi.keterangan ?? document.getElementById("ketTabungan").value).trim();
-                const nom = parseInt(opsi.nominal ?? document.getElementById("nomTabungan").value, 10);
+                const ketInput = document.getElementById("ketTabungan").value.trim();
+                const nom = parseInt(document.getElementById("nomTabungan").value, 10);
                 if (isNaN(nom) || nom <= 0) {
                     alert("Masukkan nominal angka yang valid!");
                     return;
@@ -511,7 +477,6 @@
                 const listTabunganUser = getTabunganAktif();
                 listTabunganUser.push({
                     jenis,
-                    sumber: opsi.sumber || "Manual",
                     keterangan: ketInput || (jenis === "masuk" ? "Menabung" : "Penarikan"),
                     nominal: nom,
                     pengirim: currentUser,
@@ -520,33 +485,13 @@
                     dibatalkan: false
                 });
                 simpanTabungan();
-                if (!opsi.dariDompet) {
-                    document.getElementById("ketTabungan").value = "";
-                    document.getElementById("nomTabungan").value = "";
-                }
+                document.getElementById("ketTabungan").value = "";
+                document.getElementById("nomTabungan").value = "";
                 renderTabungan();
             }
 
-            document.getElementById("btnIsiDompet").addEventListener("click", () => {
-                const sumber = document.getElementById("sumberDompet").value;
-                const nom = parseInt(document.getElementById("nomDompet").value, 10);
-                const catatan = document.getElementById("catDompet").value.trim();
-                if (isNaN(nom) || nom <= 0) {
-                    alert("Masukkan nominal saldo yang valid!");
-                    return;
-                }
-                tambahTransaksi("masuk", {
-                    sumber,
-                    nominal: nom,
-                    keterangan: catatan ? `Isi ${sumber} (${catatan})` : `Isi saldo via ${sumber}`,
-                    dariDompet: true
-                });
-                document.getElementById("nomDompet").value = "";
-                document.getElementById("catDompet").value = "";
-            });
-
-            document.getElementById("btnNabung").addEventListener("click", () => tambahTransaksi("masuk", { sumber: "Manual" }));
-            document.getElementById("btnTarik").addEventListener("click", () => tambahTransaksi("keluar", { sumber: "Manual" }));
+            document.getElementById("btnNabung").addEventListener("click", () => tambahTransaksi("masuk"));
+            document.getElementById("btnTarik").addEventListener("click", () => tambahTransaksi("keluar"));
 
             document.getElementById("btnTambahJadwal").addEventListener("click", () => {
                 const hari = document.getElementById("hariSekolah").value;
