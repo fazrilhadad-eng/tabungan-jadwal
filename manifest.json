@@ -1,17 +1,23 @@
 {
   "name": "Aplikasi Tabungan & Jadwal",
   "short_name": "Tabungan",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/tabungan-jadwal/",
+  "scope": "/tabungan-jadwal/",
   "display": "standalone",
   "background_color": "#f4f7f6",
   "theme_color": "#16a34a",
   "icons": [
     {
       "src": "file_0000000077689211b6c040e7b8bf019d.png",
-      "sizes": "512x512",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "file_0000000077689211b6c040e7b8bf019d.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
