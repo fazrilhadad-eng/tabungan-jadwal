@@ -61,7 +61,67 @@
         .item-mbg { background: #d1e7dd; border: 1px solid #a3cfbb; color: #0f5132; }
         .btn-hapus-item { position: absolute; top: 2px; right: 2px; background: none; border: none; color: #dc3545; font-size: 11px; cursor: pointer; padding: 0 3px; }
         .user-item { background: #f0f4f8; border: 1px solid #d0d7de; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; text-align: left; }
-        .pesan-error { color: #dc3545; font-size: 12px; margin-top: 8px; min-height: 16px; }
+        .pesan-error { color: #dc3545; font-size: 12px; margin-top: 8px; min-height: 16px; 
+        /* Animasi muncul halus saat halaman/tab dibuka */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Terapkan ke container & item halaman utama */
+.container {
+  animation: fadeSlideUp 0.45s ease-out;
+}
+
+/* Efek tombol membal saat disentuh */
+button {
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+button:active {
+  transform: scale(0.95);
+}
+
+/* Efek kilatan/denyut saat saldo berubah */
+@keyframes saldoPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.04); filter: brightness(1.08); }
+  100% { transform: scale(1); }
+}
+.anim-saldo {
+  animation: saldoPulse 0.4s ease;
+}
+
+/* Efek getar halus kalau input salah/kosong */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.anim-shake {
+  animation: shake 0.3s ease;
+}
+
+/* Item catatan transaksi masuk dari kiri */
+@keyframes itemMasuk {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.item-transaksi-baru {
+  animation: itemMasuk 0.35s ease-out;
+}
+
     </style>
 </head>
 <body>
@@ -532,6 +592,14 @@
                     navigator.serviceWorker.register("./sw.js").catch(() => {});
                 });
             }
+            function animasiSaldo(elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  el.classList.remove('anim-saldo');
+  void el.offsetWidth;
+  el.classList.add('anim-saldo');
+            }
+            
 
             muatData();
             try {
